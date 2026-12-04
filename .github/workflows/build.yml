@@ -1,4 +1,4 @@
-name: Build APK with Icon
+name: Build APK
 
 on:
   push:
@@ -22,25 +22,19 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Generate Android Skeleton
-        run: flutter create . --platforms=android --org com.scanner.app
-
-      - name: Convert SVG to Icon PNG
+      - name: Create Project Skeleton
         run: |
-          sudo apt-get update && sudo apt-get install -y inkscape
-          inkscape -w 512 -h 512 assets/icon.svg -o assets/icon.png
+          flutter create --org com.scanner.app --project-name smart_ai_scanner .
+          mkdir -p assets
 
       - name: Install Dependencies
         run: flutter pub get
 
-      - name: Generate App Icons
-        run: flutter pub run flutter_launcher_icons
-
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --no-tree-shake-icons
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SmartScanner-With-Icon
+          name: SmartScanner-APK
           path: build/app/outputs/flutter-apk/app-release.apk
